@@ -59,9 +59,9 @@ Track the initial implementation in [Issue #1](https://github.com/thiagocorreane
 - Enable future AI-assisted architecture workflows.
 - Remain approachable for external contributors.
 
-## Planned Capabilities
+## Capabilities
 
-### M1 — Plugin Bootstrap
+### M1 — Plugin Bootstrap (complete)
 
 - Orca plugin manifest.
 - Plugin worker activation.
@@ -71,7 +71,7 @@ Track the initial implementation in [Issue #1](https://github.com/thiagocorreane
 - Workspace context access (branch, display name, terminal list).
 - Theme integration.
 
-See [ROADMAP.md](docs/ROADMAP.md) for the evolving roadmap, including the M2–M6 milestones.
+See [ROADMAP.md](docs/ROADMAP.md) for the remaining milestones, M2 through M6.
 
 ## Architecture Direction
 
