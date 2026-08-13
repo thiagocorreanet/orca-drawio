@@ -11,7 +11,9 @@ const manifest = JSON.parse(readFileSync(join(repoRoot, 'orca-plugin.json'), 'ut
 const PLUGIN_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const COMMAND_ID_RE = /^[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*$/
 const ENGINE_RANGE_RE = /^>=\d+\.\d+\.\d+$/
-const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/
+// Orca's own regex, from plugin-manifest.js:26 in the installed application bundle.
+const SEMVER_RE =
+  /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/
 const CAPABILITY_KINDS = [
   'workspace:read',
   'terminal:send',

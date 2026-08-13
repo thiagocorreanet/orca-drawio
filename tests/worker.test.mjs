@@ -1,7 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import activate, { deactivate } from '../main.mjs'
+
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..')
+const manifest = JSON.parse(readFileSync(join(repoRoot, 'orca-plugin.json'), 'utf8'))
 
 function createHarness(options = {}) {
   const hostCall = options.hostCall
@@ -62,9 +68,9 @@ test('reports the workspace context when the host answers', async () => {
   assert.equal(result.ok, true)
   assert.equal(result.pluginApi, 1)
   assert.deepEqual(result.plugin, {
-    id: 'orca-drawio',
-    publisher: 'thiagocorreanet',
-    version: '0.1.0'
+    id: manifest.id,
+    publisher: manifest.publisher,
+    version: manifest.version
   })
   assert.deepEqual(result.workspace, {
     available: true,

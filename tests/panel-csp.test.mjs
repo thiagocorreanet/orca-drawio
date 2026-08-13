@@ -59,6 +59,7 @@ test('takes every color from the host design tokens', () => {
   assert.doesNotMatch(panel, /#[0-9a-fA-F]{3,8}\b/)
   assert.doesNotMatch(panel, /\brgba?\(/)
   assert.doesNotMatch(panel, /\bhsla?\(/)
+  assert.doesNotMatch(panel, /url\(/i)
 })
 
 test('renders host values as text rather than markup', () => {
