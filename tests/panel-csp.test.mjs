@@ -56,7 +56,7 @@ test('requests no action beyond the granted capability', () => {
 test('takes every color from the host design tokens', () => {
   assert.match(panel, /var\(--background\)/)
   assert.match(panel, /var\(--foreground\)/)
-  assert.doesNotMatch(panel, /#[0-9a-fA-F]{3}\b/)
+  assert.doesNotMatch(panel, /#[0-9a-fA-F]{3,8}\b/)
   assert.doesNotMatch(panel, /\brgba?\(/)
   assert.doesNotMatch(panel, /\bhsla?\(/)
 })
