@@ -6,6 +6,23 @@ Thanks for contributing to Draw.io for Orca.
 
 All source code comments, documentation, issues, pull requests, commit messages, tests, and user-facing text must be written in English.
 
+## Setup
+
+```bash
+git clone https://github.com/thiagocorreanet/orca-drawio.git
+cd orca-drawio
+npm install
+```
+
+Before opening a pull request:
+
+```bash
+npm run format:check
+npm test
+```
+
+See [docs/development/local-setup.md](docs/development/local-setup.md) for loading the plugin into Orca and verifying it end to end.
+
 ## Workflow
 
 1. Search existing issues and pull requests before starting.
@@ -21,6 +38,7 @@ All source code comments, documentation, issues, pull requests, commit messages,
 - Keep Orca integration, diagrams.net integration, workspace access, and future agent integration separated.
 - Avoid unnecessary dependencies.
 - Do not copy third-party code without reviewing its license and attribution requirements.
+- The panel is mounted as a sandboxed `srcdoc` document under a strict CSP. It cannot load external scripts, styles, images, or fonts, and cannot make network requests. Keep `panel.html` self-contained.
 
 ## Branch names
 

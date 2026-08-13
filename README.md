@@ -45,7 +45,7 @@ The target experience is simple: open a `.drawio` file in Orca, edit it visually
 
 **Experimental — pre-alpha**
 
-The project is currently in **M1: Plugin Bootstrap**. The immediate objective is to validate the Orca plugin lifecycle before embedding diagrams.net.
+**M1: Plugin Bootstrap** is complete. The project is now moving to **M2: Embed diagrams.net**.
 
 Track the initial implementation in [Issue #1](https://github.com/thiagocorreanet/orca-drawio/issues/1).
 
@@ -68,69 +68,35 @@ Track the initial implementation in [Issue #1](https://github.com/thiagocorreane
 - Diagnostic command.
 - Native plugin panel.
 - Orca Host API communication.
-- Workspace/worktree context access.
+- Workspace context access (branch, display name, terminal list).
 - Theme integration.
 
-### M2 — Embed diagrams.net
-
-- Interactive diagrams.net canvas inside Orca.
-- Draw.io host bridge.
-- Sandbox/CSP compatibility.
-- Light/dark integration.
-
-### M3 — Workspace Integration
-
-- Open `.drawio` files.
-- Save diagrams to the active worktree.
-- Dirty-state handling.
-- Autosave strategy.
-- External-change detection.
-
-### M4 — Code Links
-
-- Link diagram nodes to files, classes, interfaces, methods, endpoints, and other source-code symbols.
-- Navigate from diagrams to source code.
-- Explore reverse links where technically feasible.
-
-### M5 — AI-Assisted Architecture
-
-- Analyze components and dependencies.
-- Explain architecture elements.
-- Help update architecture documentation.
-- Integrate with Orca agent workflows where supported by public APIs.
-
-### M6 — Architecture Generation
-
-- Generate architecture views from a repository.
-- Support perspectives such as C4, application architecture, infrastructure, dependencies, database/ER, and sequence diagrams.
-
-See [ROADMAP.md](docs/ROADMAP.md) for the evolving roadmap.
+See [ROADMAP.md](docs/ROADMAP.md) for the evolving roadmap, including the M2–M6 milestones.
 
 ## Architecture Direction
 
 The project intentionally separates Orca-specific integration from diagrams.net-specific integration.
 
 ```text
-                         ORCA
-                          │
-                   Plugin Runtime
-                          │
-             ┌────────────┴────────────┐
-             │                         │
-        Plugin Worker              Plugin Panel
-             │                         │
-             │                  Draw.io Host Bridge
-             │                         │
-             └──────── Orca API ───────┤
-                                       │
-                                diagrams.net
-                                       │
-                                       ▼
-                                  .drawio file
-                                       │
-                                       ▼
-                                Active Worktree
+                          ORCA
+                           │
+                    Plugin Runtime
+                           │
+              ┌────────────┴────────────┐
+              │                         │
+         Plugin Worker             Plugin Panel
+              │                         │
+              │                  Draw.io Host Bridge
+              │                         │
+              │                  diagrams.net (M2)
+              │                         │
+              └───────── Orca Host API ─┘
+                           │
+                           ▼
+                   Active Worktree (M3)
 ```
+
+The worker and the panel each communicate with the Orca host independently. Plugin API 1 provides no channel between them.
 
 This boundary should make the plugin easier to test, maintain, secure, and evolve as Orca's plugin API changes.
 
@@ -163,16 +129,20 @@ orca-drawio/
 
 ## Development
 
-Development instructions will be finalized as part of M1 once the initial plugin bootstrap is committed.
-
-The intended contributor workflow is:
-
 ```bash
 git clone https://github.com/thiagocorreanet/orca-drawio.git
 cd orca-drawio
+npm install
+npm test
 ```
 
-Then follow the setup instructions documented in [CONTRIBUTING.md](CONTRIBUTING.md).
+The plugin has no runtime dependencies and no build step — the committed tree is exactly what Orca loads.
+
+To load the plugin into Orca, add your clone under **Settings › Plugins › Development › Add path**, then choose **Review & enable**.
+
+Full instructions, including how to verify the worker, run the diagnostic command, open the panel, and read the plugin logs, are in [docs/development/local-setup.md](docs/development/local-setup.md).
+
+The verified Orca plugin API contract is documented in [docs/architecture/orca-plugin-integration.md](docs/architecture/orca-plugin-integration.md).
 
 ## Contributing
 
