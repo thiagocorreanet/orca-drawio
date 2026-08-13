@@ -6,8 +6,8 @@ This document records third-party software distributed as part of Draw.io for Or
 
 **This release distributes no third-party code.**
 
-The plugin has zero runtime dependencies. Everything under `src/`, plus `main.mjs` and
-`panel.html`, is original work licensed under the [MIT License](LICENSE).
+The plugin has zero runtime dependencies. Everything under `src/` and `tests/`, plus
+`main.mjs` and `panel.html`, is original work licensed under the [MIT License](LICENSE).
 
 `prettier` is a development dependency. It is used to format the repository, is not
 redistributed with the plugin, and does not appear in an installed copy.

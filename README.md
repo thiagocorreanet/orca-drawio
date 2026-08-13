@@ -84,16 +84,9 @@ The project intentionally separates Orca-specific integration from diagrams.net-
                            │
               ┌────────────┴────────────┐
               │                         │
-         Plugin Worker             Plugin Panel
-              │                         │
-              │                  Draw.io Host Bridge
-              │                         │
-              │                  diagrams.net (M2)
+         Plugin Worker             Plugin Panel ── diagrams.net (M2)
               │                         │
               └───────── Orca Host API ─┘
-                           │
-                           ▼
-                   Active Worktree (M3)
 ```
 
 The worker and the panel each communicate with the Orca host independently. Plugin API 1 provides no channel between them.
@@ -111,8 +104,7 @@ orca-drawio/
 │   └── pull_request_template.md
 ├── docs/
 ├── src/
-│   ├── bridge/
-│   ├── drawio/
+│   ├── host/
 │   └── workspace/
 ├── tests/
 ├── orca-plugin.json

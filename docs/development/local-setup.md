@@ -41,8 +41,8 @@ npm run format:check
    capability: _"Read the name, branch, and terminal list of your focused worktree."_
    Confirm to enable.
 
-Development plugins load from the folder directly, so an edit needs only a plugin restart,
-not a reinstall.
+Development plugins load from the folder directly, so an edit needs only disabling and
+re-enabling the plugin, not a reinstall.
 
 ## Verify the worker
 
