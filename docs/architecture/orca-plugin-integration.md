@@ -9,8 +9,10 @@ facts so the underlying research would not need to be repeated.
 
 This document describes Orca plugin API 1 (`pluginApi: 1`) as observed in Orca 1.4.179.
 Every statement here was verified by reading the plugin runtime inside the installed Orca
-application, not inferred from published documentation. Orca marks this API as
-experimental and makes no stability promise until `pluginApi` 1 freezes.
+application, not inferred from published documentation. Two header comments inside that
+runtime (`out/shared/plugins/plugin-manifest.js` and
+`out/shared/plugins/plugin-host-api.js`) mark the whole API as experimental and promise no
+stability until `pluginApi` 1 freezes.
 
 ## Manifest
 
