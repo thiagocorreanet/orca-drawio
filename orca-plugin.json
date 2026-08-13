@@ -1,0 +1,32 @@
+{
+  "manifestVersion": 1,
+  "id": "orca-drawio",
+  "publisher": "thiagocorreanet",
+  "name": "Draw.io for Orca",
+  "version": "0.1.0",
+  "description": "Draw.io / diagrams.net integration for Orca ADE.",
+  "repository": "https://github.com/thiagocorreanet/orca-drawio",
+  "engines": {
+    "orca": ">=1.4.0"
+  },
+  "pluginApi": 1,
+  "main": "main.mjs",
+  "contributes": {
+    "panels": [
+      {
+        "id": "drawio",
+        "title": "Draw.io",
+        "icon": "workflow",
+        "entry": "panel.html"
+      }
+    ],
+    "commands": [
+      {
+        "id": "drawio-ping",
+        "title": "Draw.io: Ping",
+        "context": "global"
+      }
+    ]
+  },
+  "capabilities": [{ "kind": "workspace:read" }]
+}
