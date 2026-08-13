@@ -1,3 +1,227 @@
+<style>
+  body {
+    margin: 0;
+    padding: 16px;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: system-ui, sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  h1 {
+    margin: 0 0 2px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .status {
+    margin: 0 0 16px;
+    color: var(--muted-foreground);
+  }
+
+  button {
+    padding: 6px 12px;
+    font: inherit;
+    color: var(--primary-foreground);
+    background: var(--primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+
+  button[disabled] {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  .card {
+    margin-top: 16px;
+    padding: 12px;
+    color: var(--card-foreground);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .card[hidden] {
+    display: none;
+  }
+
+  .error {
+    color: var(--destructive);
+    border-color: var(--destructive);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    margin: 0;
+  }
+
+  dt {
+    color: var(--muted-foreground);
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  footer {
+    margin-top: 16px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+  }
+</style>
+
 <body>
-  <p>Draw.io for Orca</p>
+  <h1>Draw.io for Orca</h1>
+  <p class="status" id="status">Panel loaded.</p>
+
+  <button id="read-context" type="button">Read workspace context</button>
+
+  <section class="card" id="result" hidden></section>
+  <section class="card error" id="error" hidden></section>
+
+  <footer>Milestone 1 — plugin bootstrap. The diagrams.net editor arrives in M2.</footer>
+
+  <script>
+    'use strict'
+    ;(function () {
+      var ACTION_REQUEST = 'orca-panel-action'
+      var ACTION_RESULT = 'orca-panel-action-result'
+      var ACTION_TIMEOUT_MS = 5000
+
+      var requestCounter = 0
+
+      var button = document.getElementById('read-context')
+      var resultBox = document.getElementById('result')
+      var errorBox = document.getElementById('error')
+      var status = document.getElementById('status')
+
+      /**
+       * Calls an Orca host action over the panel bridge.
+       *
+       * The host correlates replies by `requestId`. Every exit path removes the message
+       * listener and clears the timer, so a slow reply arriving after a timeout cannot
+       * resolve a settled promise or leak a listener.
+       */
+      function callHost(action, params, timeoutMs) {
+        return new Promise(function (resolve, reject) {
+          requestCounter += 1
+
+          var requestId = 'drawio-' + requestCounter
+          var timer = null
+
+          function cleanup() {
+            window.removeEventListener('message', onMessage)
+            if (timer !== null) {
+              clearTimeout(timer)
+              timer = null
+            }
+          }
+
+          function onMessage(event) {
+            if (event.source !== window.parent) {
+              return
+            }
+
+            var data = event.data
+            if (!data || data.type !== ACTION_RESULT || data.requestId !== requestId) {
+              return
+            }
+
+            cleanup()
+
+            if (data.ok) {
+              resolve(data.value)
+            } else {
+              reject(
+                new Error((data.errorCode || 'error') + ': ' + (data.error || 'host call failed'))
+              )
+            }
+          }
+
+          window.addEventListener('message', onMessage)
+
+          timer = setTimeout(function () {
+            cleanup()
+            reject(new Error('timeout: ' + action + ' did not answer within ' + timeoutMs + 'ms'))
+          }, timeoutMs)
+
+          window.parent.postMessage(
+            { type: ACTION_REQUEST, requestId: requestId, action: action, params: params },
+            '*'
+          )
+        })
+      }
+
+      function textOrDash(value) {
+        return typeof value === 'string' && value.length > 0 ? value : '—'
+      }
+
+      function terminalCount(context) {
+        return context && Array.isArray(context.terminals) ? context.terminals.length : 0
+      }
+
+      function appendRow(list, label, value) {
+        var term = document.createElement('dt')
+        term.textContent = label
+
+        var definition = document.createElement('dd')
+        definition.textContent = value
+
+        list.appendChild(term)
+        list.appendChild(definition)
+      }
+
+      function showResult(context) {
+        errorBox.hidden = true
+        resultBox.textContent = ''
+
+        if (context === null || typeof context !== 'object') {
+          var message = document.createElement('p')
+          message.textContent = 'No workspace context is available. Focus a worktree and try again.'
+          resultBox.appendChild(message)
+          resultBox.hidden = false
+          return
+        }
+
+        var list = document.createElement('dl')
+        appendRow(list, 'Workspace', textOrDash(context.displayName))
+        appendRow(list, 'Branch', textOrDash(context.branch))
+        appendRow(list, 'Terminals', String(terminalCount(context)))
+
+        resultBox.appendChild(list)
+        resultBox.hidden = false
+      }
+
+      function showError(error) {
+        resultBox.hidden = true
+        errorBox.textContent = error instanceof Error ? error.message : String(error)
+        errorBox.hidden = false
+      }
+
+      button.addEventListener('click', function () {
+        // The host budget is 30 messages per 10 seconds. One request at a time keeps the
+        // panel far inside it and makes the pending state obvious.
+        button.disabled = true
+        status.textContent = 'Reading workspace context…'
+
+        callHost('workspace.readContext', undefined, ACTION_TIMEOUT_MS).then(
+          function (context) {
+            showResult(context)
+            status.textContent = 'Panel loaded.'
+            button.disabled = false
+          },
+          function (error) {
+            showError(error)
+            status.textContent = 'Panel loaded.'
+            button.disabled = false
+          }
+        )
+      })
+    })()
+  </script>
 </body>
