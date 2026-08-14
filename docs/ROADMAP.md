@@ -2,7 +2,7 @@
 
 This roadmap describes a direction, not a commitment. Milestone scope is settled in issues.
 
-## M1 — Plugin Bootstrap (complete)
+## M1 — Plugin Bootstrap (implementation complete; in-app verification pending)
 
 - Orca plugin manifest.
 - Plugin worker activation.

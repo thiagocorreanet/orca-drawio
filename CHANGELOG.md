@@ -7,8 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-08-13
-
 Milestone 1 — plugin bootstrap. Validates the Orca plugin lifecycle. The diagrams.net
 editor is not included.
 
@@ -27,4 +25,3 @@ editor is not included.
   a CI workflow running format checks and tests on Node 20 and 22.
 
 [Unreleased]: https://github.com/thiagocorreanet/orca-drawio/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/thiagocorreanet/orca-drawio/releases/tag/v0.1.0
