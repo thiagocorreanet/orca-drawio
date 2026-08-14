@@ -82,6 +82,10 @@ Thirteen host methods exist. Only three are callable from a panel:
 This is the full extent of workspace information available in `pluginApi` 1. See
 "Known limitations" below.
 
+`branch` arrives as a **full ref**, not a short name — a worktree on `main` reports
+`refs/heads/main`. Observed live in Orca 1.4.179 while verifying M1. A plugin that wants
+the short name has to trim the prefix itself.
+
 ## Worker runtime
 
 `main` is imported as an ES module from a `file://` URL, so relative imports between
@@ -105,6 +109,14 @@ The worker runs as an out-of-process Node child process. Its `activate` runs bef
 prevents command registration entirely. `uncaughtException` and `unhandledRejection` are
 fatal to the worker process. Worker failure does not crash Orca; the plugin is marked
 errored in Settings.
+
+**Workers are spawned lazily, not on enable.** `PluginWorkerController.ensure` — and
+through it the actual spawn — is reached from exactly two places in the host: command
+invocation and event delivery. `PluginWorkerManager` also carries an `idleReapMs`, so an
+idle worker is shut down again. Enabling a plugin therefore starts no process, and a
+plugin that contributes no events stays dormant until its first command runs. Expect the
+`plugin-host-entry.js` child process to be absent both before the first invocation and
+some time after the last one; neither absence indicates a fault.
 
 `ctx.host.call` resolves or rejects only when the host replies. It has no built-in
 timeout, so callers must impose their own.

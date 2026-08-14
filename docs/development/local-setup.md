@@ -44,26 +44,46 @@ npm run format:check
 Development plugins load from the folder directly, so an edit needs only disabling and
 re-enabling the plugin, not a reinstall.
 
+## Run the diagnostic command
+
+Enabling the plugin does **not** start its worker. Orca spawns a worker on the first
+command invocation or event delivery and reaps it once idle, so there is nothing to verify
+until the command has run. Run it first, then read the log.
+
+Plugin commands are contributed to the worktree palette as quick actions:
+
+| Platform       | Shortcut       |
+| -------------- | -------------- |
+| macOS          | `Cmd+J`        |
+| Linux, Windows | `Ctrl+Shift+J` |
+
+Open the palette, type `Draw.io`, and choose **Draw.io: Ping** — the entry carries a
+blocks icon and the subtitle "Draw.io for Orca plugin command". This is the only surface
+that runs it; the Settings search box does not find plugin commands.
+
+Nothing visible happens when it runs. The plugin does not request `notifications:show`, so
+its only output is the log.
+
 ## Verify the worker
 
-The plugin row in **Settings › Plugins** should show the plugin as running. Open its log
-view — Orca retains up to the last 200 lines — and confirm the activation lines:
+Open the plugin's log view from the **⋯** menu on its row in **Settings › Plugins** — Orca
+retains up to the last 200 lines — and confirm the activation lines followed by the ping
+result:
 
 ```text
 activating thiagocorreanet.orca-drawio v0.1.0 (pluginApi 1)
 granted capabilities: workspace:read
 registered command: drawio-ping
+ping: workspace available=true branch=refs/heads/main terminals=1
 ```
 
-## Run the diagnostic command
+`branch` is a full ref, not a short name. If no worktree is focused, `available=false` is
+the correct result, not a failure.
 
-Run **Draw.io: Ping** from Orca's command surface. The log gains a line like:
-
-```text
-ping: workspace available=true branch=main terminals=1
-```
-
-If no worktree is focused, `available=false` is the correct result, not a failure.
+From outside Orca, `ps -ef | grep plugin-host-entry` lists the worker while it is alive.
+That is a useful cross-check when the log view is inconclusive: in a default install this
+is the only plugin declaring a `main` entry, so a running `plugin-host-entry.js` child of
+Orca is this worker.
 
 ## Open the panel
 
@@ -83,6 +103,8 @@ host's design tokens rather than from the plugin.
 | Plugin does not appear after adding the path       | The folder has no `orca-plugin.json`, or the path is not absolute                                                                      |
 | Plugin shows **Invalid**                           | The manifest failed validation. Run `npm test` — `tests/manifest.test.mjs` checks the same rules Orca does                             |
 | Plugin shows **Error**                             | The worker threw during activation. Check the log view for the `activation failed:` line                                               |
+| No worker process after enabling the plugin        | Expected. Workers spawn on the first command or event and are reaped when idle                                                         |
+| **Draw.io: Ping** not found in the Settings search | Wrong surface. Plugin commands live in the worktree palette (`Ctrl+Shift+J`, or `Cmd+J` on macOS)                                      |
 | Panel shows "The plugin panel could not be loaded" | `panel.html` is missing or unreadable at the path in `contributes.panels[].entry`                                                      |
 | Panel is blank or a feature silently does nothing  | Almost always the panel CSP. Run `npm test` — `tests/panel-csp.test.mjs` catches external references, network calls, and nested frames |
 | Panel shows "stopped responding and was suspended" | The panel blocked its event loop for more than 5 seconds and missed the host's liveness ping                                           |
