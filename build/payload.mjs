@@ -7,15 +7,19 @@ import { gunzipSync, gzipSync } from 'node:zlib'
  * ceiling, leaving nothing for the editor stylesheet, icons, or the panel's own markup.
  * Compressed, the same file is 27.2%.
  *
- * `zlib.gzipSync` writes no timestamp, so identical input yields identical output and the
- * generated panel stays byte-reproducible.
+ * Builds are byte-reproducible across platforms: `zlib.gzipSync` writes no timestamp
+ * (mtime is zero), and we normalize the OS byte (byte 9) to 0xff (unknown) so the output
+ * does not encode the build platform, ensuring identical input yields identical output
+ * regardless of whether the build ran on Linux, macOS, or Windows.
  */
 export function encodePayload(buffer) {
   if (!Buffer.isBuffer(buffer)) {
     throw new TypeError('encodePayload expects a Buffer')
   }
 
-  return gzipSync(buffer, { level: 9 }).toString('base64')
+  const compressed = gzipSync(buffer, { level: 9 })
+  compressed[9] = 0xff
+  return compressed.toString('base64')
 }
 
 export function decodePayload(text) {

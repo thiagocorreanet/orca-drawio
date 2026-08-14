@@ -30,3 +30,10 @@ test('encodes deterministically, so a rebuild produces identical bytes', () => {
 test('rejects input that is not a buffer', () => {
   assert.throws(() => encodePayload('not a buffer'), /Buffer/)
 })
+
+test('normalizes the gzip OS byte so builds match across platforms', () => {
+  const encoded = encodePayload(Buffer.from('test data'))
+  const gzipped = Buffer.from(encoded, 'base64')
+
+  assert.equal(gzipped[9], 0xff)
+})
