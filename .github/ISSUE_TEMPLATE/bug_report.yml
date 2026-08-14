@@ -1,0 +1,58 @@
+name: Bug report
+description: Report a reproducible defect in Draw.io for Orca
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please write in English, and search existing issues before opening a new one.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What went wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin version or commit
+    validations:
+      required: true
+  - type: input
+    id: orca-version
+    attributes:
+      label: Orca version
+      description: Found in Orca's about or settings screen.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Plugin logs
+      description: >
+        Settings › Plugins › Draw.io for Orca shows the retained log lines. Remove any
+        secrets or private repository details before pasting.
+      render: text
