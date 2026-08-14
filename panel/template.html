@@ -209,13 +209,11 @@
           return Promise.reject(new Error('This Orca build cannot run the embedded editor.'))
         }
 
-        // Every failure past this point surfaces as one generic message. Raw exceptions from
-        // DecompressionStream or the editor's own parsing are not useful to show as-is, and
-        // the specific cause is exactly what Task 6 replaces once configureOffline and
-        // mountEditor have real bodies.
-        return runBootSequence().catch(function () {
-          throw new Error('The editor failed to load.')
-        })
+        // Past this point, every failure keeps its own message: an inflate exception or a
+        // mount exception is shown as-is, because that message is the only debugging signal a
+        // contributor has. Only "the injected script defined no editor globals" is a fixed
+        // string, since there is no underlying exception to show for it.
+        return runBootSequence()
       }
 
       function showError(error) {

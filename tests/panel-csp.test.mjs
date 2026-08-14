@@ -45,12 +45,21 @@ test('leaves the ping responder to the host shell', () => {
 test('speaks the panel bridge protocol', () => {
   assert.match(panel, /orca-panel-action/)
   assert.match(panel, /orca-panel-action-result/)
-  assert.match(panel, /workspace\.readContext/)
 })
 
-test('requests no action beyond the granted capability', () => {
+// workspace.readContext is the only granted capability, but asserting its presence only ever
+// proved something about whoever happens to call it today — it broke the moment the M1
+// diagnostic UI that called it was retired, even though nothing about the granted capability
+// changed. The actual guarantee this is protecting is that the panel never requests a host
+// action beyond what's granted, which is an absence check and holds regardless of whether the
+// panel currently calls the one action it is allowed to.
+test('requests no host action beyond the granted capability', () => {
   assert.doesNotMatch(panel, /terminal\.sendText/)
   assert.doesNotMatch(panel, /notifications\.show/)
+  assert.doesNotMatch(panel, /storage\./)
+  assert.doesNotMatch(panel, /secrets\./)
+  assert.doesNotMatch(panel, /settings\./)
+  assert.doesNotMatch(panel, /events\.subscribe/)
 })
 
 test('takes every color from the host design tokens', () => {

@@ -83,15 +83,30 @@ function createElement(tagName, context) {
   return node
 }
 
+// `configureOffline` runs before the "does the injected script define window.Graph?" check,
+// and is still Task 6's stub, so it throws unconditionally and would shadow that check in
+// every test. This neutralizes it in a copy of the template's source so a test can reach the
+// check on its own merits, without touching the shipped template (which must keep throwing).
+function withNoopConfigureOffline(source) {
+  const patched = source.replace(
+    /function configureOffline\(\) \{[\s\S]*?\}/,
+    'function configureOffline() {}'
+  )
+  assert.notEqual(patched, source, 'expected to find configureOffline() to neutralize')
+  return patched
+}
+
 function mountPanel(options = {}) {
-  const { html, payload, decompressionStream = true } = options
+  const { html, payload, sources = {}, decompressionStream = true } = options
 
   let source = html ?? readFileSync(DEFAULT_TEMPLATE_PATH, 'utf8')
 
   for (const [key, placeholder] of Object.entries(PLACEHOLDERS)) {
     assert.ok(source.includes(placeholder), `fixture is missing the ${placeholder} placeholder`)
     const value =
-      payload !== undefined ? payload : encodePayload(Buffer.from(DEFAULT_SOURCES[key], 'utf8'))
+      payload !== undefined
+        ? payload
+        : encodePayload(Buffer.from(sources[key] ?? DEFAULT_SOURCES[key], 'utf8'))
     source = source.split(placeholder).join(value)
   }
 
@@ -181,12 +196,18 @@ function mountPanel(options = {}) {
 
   const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
+  // Waits for the boot chain to reach a terminal, observable state. This deliberately does
+  // not infer completion from the tracked timers going quiet: `inflate()` reads a real
+  // DecompressionStream, whose internal stream pulls resolve purely through microtasks with
+  // no timer of their own, so there can be a real gap between one step's timer clearing and
+  // the next step's timer being scheduled. Polling the DOM outcome the boot itself produces —
+  // the error card becoming visible, or the ready status landing — has no such gap.
   async function settled() {
-    let previous = -1
-    for (let i = 0; i < 50; i += 1) {
+    for (let i = 0; i < 200; i += 1) {
+      if (elements.error.hidden === false || elements.status.textContent === 'Editor ready.') {
+        return
+      }
       await flush()
-      if (timerHandles.size === 0 && previous === 0) return
-      previous = timerHandles.size
     }
   }
 
@@ -222,12 +243,44 @@ test('reports a clear message when DecompressionStream is missing', async () => 
   assert.equal(panel.elements.error.hidden, false)
 })
 
-test('reports a clear message when the payload fails to inflate', async () => {
+// Per the design spec's error table, only two failures get a fixed, generic message: a
+// missing DecompressionStream (covered above) and "the injected script defined no editor
+// globals" (covered below). Every other failure — an inflate exception, a mount exception —
+// keeps its own message, because that message is the only debugging signal a contributor has
+// for a panel that failed to load.
+
+test('surfaces the underlying error when the payload fails to inflate', async () => {
   const panel = mountPanel({ payload: 'not-valid-base64-gzip' })
 
   await panel.settled()
 
-  assert.match(panel.elements.error.textContent, /editor failed to load/i)
+  // atob() rejects this input with a DOMException named InvalidCharacterError; its own
+  // message ("Invalid character") is what must reach the error card, not a generic string.
+  assert.match(panel.elements.error.textContent, /invalid character/i)
+  assert.equal(panel.elements.error.hidden, false)
+})
+
+test('shows the fixed message when the injected script defines no editor globals', async () => {
+  const html = withNoopConfigureOffline(readFileSync(DEFAULT_TEMPLATE_PATH, 'utf8'))
+  const panel = mountPanel({ html, sources: { app: '/* does not define window.Graph */' } })
+
+  await panel.settled()
+
+  assert.equal(panel.elements.error.textContent, 'The editor failed to load.')
+  assert.equal(panel.elements.error.hidden, false)
+})
+
+test('surfaces the underlying error when mounting throws', async () => {
+  // With configureOffline neutralized and the default app fixture (which does define
+  // window.Graph), the chain reaches the real, still-unimplemented mountEditor() — Task 6's
+  // stub — and its own message ("not implemented") must reach the error card unchanged.
+  const html = withNoopConfigureOffline(readFileSync(DEFAULT_TEMPLATE_PATH, 'utf8'))
+  const panel = mountPanel({ html })
+
+  await panel.settled()
+
+  assert.equal(panel.elements.error.textContent, 'not implemented')
+  assert.equal(panel.elements.error.hidden, false)
 })
 
 test('yields between boot phases so the host ping is not starved', async () => {
