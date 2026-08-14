@@ -45,7 +45,7 @@ The target experience is simple: open a `.drawio` file in Orca, edit it visually
 
 **Experimental — pre-alpha**
 
-**M1: Plugin Bootstrap** implementation is complete and has been verified offline against Orca's real runtime: the manifest validates against Orca's actual schema, the panel document passes through Orca's real panel-shell builder well-formed and CSP-correct, the worker contract matches the runtime source, and the quoted log lines and UI strings were checked verbatim. End-to-end in-app verification — loading the plugin in Orca, reviewing the consent dialog, opening the panel, and clicking through it — has not run yet and is still pending.
+**M1: Plugin Bootstrap** is implementation-complete and verified offline against Orca's runtime: the manifest validates against Orca's own schema, and the panel document passes through Orca's real panel-shell builder well-formed and CSP-correct. End-to-end verification inside the running app is still pending. **M2: Embed diagrams.net** is next.
 
 Track the initial implementation in [Issue #1](https://github.com/thiagocorreanet/orca-drawio/issues/1).
 

@@ -24,4 +24,4 @@ editor is not included.
 - Contributor documentation, community health files, issue and pull request templates, and
   a CI workflow running format checks and tests on Node 20 and 22.
 
-[Unreleased]: https://github.com/thiagocorreanet/orca-drawio/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/thiagocorreanet/orca-drawio/commits/main
