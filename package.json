@@ -11,7 +11,9 @@
   "scripts": {
     "test": "node --test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "fetch": "node build/fetch-drawio.mjs",
+    "build": "node build/fetch-drawio.mjs && node build/build-panel.mjs"
   },
   "devDependencies": {
     "prettier": "^3.4.2"
