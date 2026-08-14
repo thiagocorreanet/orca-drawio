@@ -39,6 +39,10 @@ See [docs/development/local-setup.md](docs/development/local-setup.md) for loadi
 - Avoid unnecessary dependencies.
 - Do not copy third-party code without reviewing its license and attribution requirements.
 - The panel is mounted as a sandboxed `srcdoc` document under a strict CSP. It cannot load external scripts, styles, images, or fonts, and cannot make network requests. Keep `panel.html` self-contained.
+- The `test` script in `package.json` is bare `node --test`, not `node --test tests/`. The directory form is not portable: on Node 24 it tries to load `tests` as a module and fails with `MODULE_NOT_FOUND`. A glob (`tests/*.test.mjs`) relies on shell expansion and fails on Windows shells. The bare form discovers the same suite on every supported Node and needs no shell.
+- `tests/manifest.test.mjs` checks `version` and `engines.orca` for grammar only, and deliberately does not pin their exact values. `version` changes on every release, so pinning it would turn each version bump into a red suite. The grammar checks still catch the class of error that actually breaks loading — Orca accepts only the `>=x.y.z` engines form and rejects `^1.4.0` and richer ranges.
+- `tests/worker.test.mjs` reads `orca-plugin.json` rather than hard-coding the plugin version. `main.mjs` carries its own `PLUGIN` constant, and the two must never disagree — Orca would report one version while the worker logged another. Reading the manifest makes drift impossible to commit and lets a version bump proceed without touching the test. Do not replace it with a literal.
+- `docs/superpowers/` is in `.prettierignore`. Those are design and planning artifacts, and letting Prettier rewrite their nested code fences risks corrupting documents that tooling parses. Formatting them buys nothing.
 
 ## Branch names
 
