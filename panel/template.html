@@ -222,9 +222,15 @@
         errorBox.hidden = false
       }
 
-      boot().then(function () {
-        status.textContent = 'Editor ready.'
-      }, showError)
+      boot()
+        .then(function () {
+          status.textContent = 'Editor ready.'
+        }, showError)
+        .catch(function () {
+          // Last resort: even a failure inside showError itself must never escape as an
+          // unhandled rejection into the host page. There is nothing further to report here
+          // if the error path has already failed.
+        })
     })()
   </script>
 </body>
