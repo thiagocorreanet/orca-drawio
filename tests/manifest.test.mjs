@@ -32,6 +32,40 @@ const CONTRIBUTION_KEYS = [
   'vmRecipes',
   'agents'
 ]
+// Orca's closed panel-icon map, from resolvePluginPanelIcon in
+// out/renderer/assets/App-DvlF3syZ.js in the installed application bundle. The renderer
+// does not resolve icons against the full Lucide set — an icon outside this list, however
+// valid a Lucide name it is, silently falls back to a generic plug icon instead of failing
+// validation. Keys are already normalized: lowercase with dashes stripped.
+const PLUGIN_PANEL_ICONS = [
+  'activity',
+  'barchart3',
+  'bell',
+  'blocks',
+  'book',
+  'bot',
+  'bug',
+  'calendar',
+  'cloud',
+  'code',
+  'database',
+  'filetext',
+  'flag',
+  'folder',
+  'gauge',
+  'globe',
+  'hammer',
+  'layers',
+  'lightbulb',
+  'package',
+  'plug',
+  'puzzle',
+  'rocket',
+  'star',
+  'terminal',
+  'wrench',
+  'zap'
+]
 
 test('declares the manifest and plugin API versions Orca expects', () => {
   assert.equal(manifest.manifestVersion, 1)
@@ -78,6 +112,18 @@ test('contributes a panel whose entry file exists', () => {
   assert.ok(panel.title.length > 0)
   assert.ok(panel.icon.length > 0)
   assert.ok(existsSync(join(repoRoot, panel.entry)), `missing panel entry: ${panel.entry}`)
+})
+
+test('declares a panel icon Orca actually resolves', () => {
+  const [panel] = manifest.contributes.panels
+  // Same normalization Orca's renderer applies before the lookup.
+  const normalized = panel.icon.replaceAll('-', '').toLowerCase()
+
+  assert.ok(
+    PLUGIN_PANEL_ICONS.includes(normalized),
+    `icon "${panel.icon}" is not one of Orca's 27 known panel icons and would silently ` +
+      'fall back to the generic plug icon'
+  )
 })
 
 test('contributes the diagnostic command as a worker command', () => {

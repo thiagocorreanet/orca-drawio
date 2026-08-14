@@ -34,8 +34,19 @@ part of the consent fingerprint. Changing it later is a reinstall, not an update
 
 ## Contributions
 
-- `panels[]`: `{ id, title, icon?, entry }`. `icon` is a Lucide icon name rendered in the
-  right-sidebar activity bar. `entry` is a relative path to an HTML file.
+- `panels[]`: `{ id, title, icon?, entry }`. `entry` is a relative path to an HTML file.
+  `icon` is validated by the manifest schema only as a 1-64 character string — the schema
+  comment calls it a Lucide icon name, but the renderer does not resolve it against the
+  full Lucide set. `resolvePluginPanelIcon` in the renderer bundle
+  (`out/renderer/assets/App-DvlF3syZ.js`) matches it against a closed 27-entry map, after
+  normalizing the declared name by stripping dashes and lowercasing it (so `bar-chart-3`
+  and `BarChart3` both normalize to `barchart3`). Any name outside that map — including a
+  real Lucide name that simply isn't on the list — silently falls back to a generic plug
+  icon, with no error or warning at load time. The 27 keys in the map (already in their
+  normalized, dash-stripped form) are: `activity`, `barchart3`, `bell`, `blocks`, `book`,
+  `bot`, `bug`, `calendar`, `cloud`, `code`, `database`, `filetext`, `flag`, `folder`,
+  `gauge`, `globe`, `hammer`, `layers`, `lightbulb`, `package`, `plug`, `puzzle`, `rocket`,
+  `star`, `terminal`, `wrench`, `zap`.
 - `commands[]`: `{ id, title, context?, action? }`. `context` is `global` or `worktree`. A
   command **with** `action` is a declarative alias to one of 15 built-in host actions and
   does not activate a worker. A command **without** `action` is a worker command.

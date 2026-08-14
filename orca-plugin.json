@@ -16,7 +16,7 @@
       {
         "id": "drawio",
         "title": "Draw.io",
-        "icon": "workflow",
+        "icon": "blocks",
         "entry": "panel.html"
       }
     ],
