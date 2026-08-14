@@ -1,0 +1,232 @@
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: system-ui, sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .status {
+    margin: 0;
+    padding: 6px 12px;
+    color: var(--muted-foreground);
+    border-bottom: 1px solid var(--border);
+  }
+
+  #editor {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .error {
+    margin: 12px;
+    padding: 12px;
+    color: var(--destructive);
+    border: 1px solid var(--destructive);
+    border-radius: var(--radius);
+  }
+
+  .error[hidden] {
+    display: none;
+  }
+</style>
+
+<body>
+  <p class="status" id="status">Loading the editor…</p>
+
+  <div id="editor"></div>
+
+  <section class="error" id="error" hidden></section>
+
+  <script>
+    'use strict'
+    ;(function () {
+      // Panel bridge client, carried over verbatim from the M1 bootstrap panel. Nothing in
+      // this milestone's boot sequence calls it yet, but M3 needs it to talk to the host for
+      // file operations, so it stays live on `window` instead of being deleted and rewritten
+      // later.
+      var ACTION_REQUEST = 'orca-panel-action'
+      var ACTION_RESULT = 'orca-panel-action-result'
+
+      var requestCounter = 0
+
+      /**
+       * Calls an Orca host action over the panel bridge.
+       *
+       * The host correlates replies by `requestId`. Every exit path removes the message
+       * listener and clears the timer, so a slow reply arriving after a timeout cannot
+       * resolve a settled promise or leak a listener.
+       */
+      function callHost(action, params, timeoutMs) {
+        return new Promise(function (resolve, reject) {
+          requestCounter += 1
+
+          var requestId = 'drawio-' + requestCounter
+          var timer = null
+
+          function cleanup() {
+            window.removeEventListener('message', onMessage)
+            if (timer !== null) {
+              clearTimeout(timer)
+              timer = null
+            }
+          }
+
+          function onMessage(event) {
+            if (event.source !== window.parent) {
+              return
+            }
+
+            var data = event.data
+            if (!data || data.type !== ACTION_RESULT || data.requestId !== requestId) {
+              return
+            }
+
+            cleanup()
+
+            if (data.ok) {
+              resolve(data.value)
+            } else {
+              reject(
+                new Error((data.errorCode || 'error') + ': ' + (data.error || 'host call failed'))
+              )
+            }
+          }
+
+          window.addEventListener('message', onMessage)
+
+          timer = setTimeout(function () {
+            cleanup()
+            reject(new Error('timeout: ' + action + ' did not answer within ' + timeoutMs + 'ms'))
+          }, timeoutMs)
+
+          window.parent.postMessage(
+            { type: ACTION_REQUEST, requestId: requestId, action: action, params: params },
+            '*'
+          )
+        })
+      }
+
+      window.callHost = callHost
+    })()
+  </script>
+
+  <script>
+    'use strict'
+    ;(function () {
+      var PAYLOADS = {
+        app: '__PAYLOAD_APP_MIN_JS__',
+        shapes: '__PAYLOAD_SHAPES_14_6_5_MIN_JS__',
+        css: '__PAYLOAD_GRAPHEDITOR_CSS__'
+      }
+
+      var status = document.getElementById('status')
+      var errorBox = document.getElementById('error')
+
+      function step(fn) {
+        // Every phase yields first. The renderer suspends a panel that blocks for five
+        // seconds, and parsing 9.6 MB of JavaScript is exactly that kind of work.
+        return new Promise(function (resolve, reject) {
+          setTimeout(function () {
+            try {
+              resolve(fn())
+            } catch (error) {
+              reject(error)
+            }
+          }, 0)
+        })
+      }
+
+      function inflate(payload) {
+        var binary = atob(payload)
+        var bytes = new Uint8Array(binary.length)
+        for (var i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i)
+        var stream = new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'))
+        return new Response(stream).text()
+      }
+
+      function injectScript(source) {
+        var element = document.createElement('script')
+        element.textContent = source
+        document.body.appendChild(element)
+      }
+
+      function injectStyle(source) {
+        var element = document.createElement('style')
+        element.textContent = source
+        document.head.appendChild(element)
+      }
+
+      // Both are written in Task 6 against the findings of the runtime probe (Task 1).
+      // Declared here so the boot skeleton below is complete and testable before that
+      // work lands; each throws until its real body replaces it.
+      function configureOffline() {
+        throw new Error('not implemented')
+      }
+
+      function mountEditor() {
+        throw new Error('not implemented')
+      }
+
+      function runBootSequence() {
+        return step(function () {
+          return inflate(PAYLOADS.css)
+        })
+          .then(function (css) {
+            injectStyle(css)
+            return step(function () {
+              return inflate(PAYLOADS.app)
+            })
+          })
+          .then(function (source) {
+            return step(function () {
+              configureOffline()
+              injectScript(source)
+
+              if (typeof window.Graph === 'undefined') {
+                throw new Error('The editor failed to load.')
+              }
+            })
+          })
+          .then(function () {
+            return step(function () {
+              return inflate(PAYLOADS.shapes).then(injectScript)
+            })
+          })
+          .then(function () {
+            return step(mountEditor)
+          })
+      }
+
+      function boot() {
+        if (typeof DecompressionStream !== 'function') {
+          return Promise.reject(new Error('This Orca build cannot run the embedded editor.'))
+        }
+
+        // Every failure past this point surfaces as one generic message. Raw exceptions from
+        // DecompressionStream or the editor's own parsing are not useful to show as-is, and
+        // the specific cause is exactly what Task 6 replaces once configureOffline and
+        // mountEditor have real bodies.
+        return runBootSequence().catch(function () {
+          throw new Error('The editor failed to load.')
+        })
+      }
+
+      function showError(error) {
+        status.hidden = true
+        errorBox.textContent = error instanceof Error ? error.message : String(error)
+        errorBox.hidden = false
+      }
+
+      boot().then(function () {
+        status.textContent = 'Editor ready.'
+      }, showError)
+    })()
+  </script>
+</body>
