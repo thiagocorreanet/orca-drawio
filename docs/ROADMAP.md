@@ -2,7 +2,7 @@
 
 This roadmap describes a direction, not a commitment. Milestone scope is settled in issues.
 
-## M1 — Plugin Bootstrap (implementation complete; in-app verification pending)
+## M1 — Plugin Bootstrap (complete; verified in Orca 1.4.179)
 
 - Orca plugin manifest.
 - Plugin worker activation.
@@ -11,6 +11,17 @@ This roadmap describes a direction, not a commitment. Milestone scope is settled
 - Orca Host API communication.
 - Workspace context access (branch, display name, and terminal list).
 - Theme integration.
+
+Verified by running it: the plugin installs from a dev path, the consent covers exactly
+one capability, the worker activates and answers `drawio-ping`, the panel renders and
+reads the workspace context from the host, and both themes carry through.
+
+One checklist step was not exercised in the app. Forcing `workspace.readContext` to return
+`null` requires no active worktree **and** no open tab bound to one — the host falls back
+to any worktree-bound tab — so it means closing every worktree. That path is covered by
+tests instead: `tests/context.test.mjs`, `tests/worker.test.mjs`, and
+`tests/panel-render.test.mjs` each assert the unavailable state, the last by executing the
+panel's own script against a null host reply.
 
 Worktree and repository paths are not exposed by plugin API 1. See
 [architecture/orca-plugin-integration.md](architecture/orca-plugin-integration.md).
