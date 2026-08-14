@@ -1,0 +1,21 @@
+{
+  "version": "v31.1.8",
+  "baseUrl": "https://raw.githubusercontent.com/jgraph/drawio/v31.1.8/src/main/webapp",
+  "artifacts": [
+    {
+      "name": "app.min.js",
+      "path": "/js/app.min.js",
+      "sha256": "057cc545ba225b6720a3d4fd2415eee1b708fee20516ec853dda1788af1f1770"
+    },
+    {
+      "name": "shapes-14-6-5.min.js",
+      "path": "/js/shapes-14-6-5.min.js",
+      "sha256": "3be68d8cb568239882c5cd2d72e97a955368b72fc95f17508843a7980472d6d1"
+    },
+    {
+      "name": "grapheditor.css",
+      "path": "/styles/grapheditor.css",
+      "sha256": "b832d55c5732f4b00f610204eba40373f338d482523503efc81b85cec9e211b2"
+    }
+  ]
+}
